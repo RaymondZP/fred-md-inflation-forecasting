@@ -1,0 +1,74 @@
+INITIAL OBSERVATIONS — FRED-MD EDA
+====================================
+Research Question: Can we predict U.S. inflation (CPI) using macroeconomic indicators?
+Dataset: FRED-MD, 806 monthly observations (Jan 1959 – Feb 2026), 126 variables
+
+1. DATASET OVERVIEW
+   - 806 monthly observations spanning 67 years of U.S. economic history
+   - 126 macroeconomic variables covering output, labor, housing, consumption,
+     money & credit, interest rates, prices, and stock market
+   - After cleaning: 806 rows x 125 columns (1 column dropped for sparsity)
+
+2. DATA QUALITY (Very Good)
+   - Only 0.97% of all cells were missing — remarkably clean
+   - 70 of 126 columns had zero missing values
+   - Only 1 column (ACOGNO, 49.4% missing) was dropped
+   - 3 columns had 5-20% missing (TWEXAFEGSMTHx, UMCSENTx, ANDENOx) —
+     filled via forward/backward fill (appropriate for time series)
+   - Most remaining gaps were just 1 missing value at the end of series
+     (latest month not yet reported)
+
+3. CPI (TARGET VARIABLE) — Key Statistics
+   - Mean: 142.09, Median: 140.65, Std Dev: 86.36
+   - Range: 28.97 (Mar 1959) to 327.46 (Feb 2026)
+   - Skewness: +0.26 (near-symmetric, slight right tail)
+   - Kurtosis: -1.08 (platykurtic — flatter than normal, no extreme tails)
+   - CPI shows a clear upward trend reflecting long-run inflation
+   - Month-over-month % changes show distinct eras: high volatility in the
+     1970s-80s (oil shocks, stagflation), stability in the 1990s-2010s
+     (Great Moderation), and a post-2020 resurgence
+
+4. CORRELATION INSIGHTS
+   - Many price indices are nearly perfectly correlated with CPI (r > 0.99):
+     CPIULFSL, CUSR0000SA0L5, PCEPI, WPSFD49207 — expected since they
+     measure closely related concepts
+   - Strong positive correlations with non-price variables:
+     * Income/output: RPI (r=0.99), W875RX1 (r=0.99), PAYEMS (r=0.99)
+     * Money supply: M2SL (r=0.99) — consistent with monetary theory
+     * Consumption: DPCERA3M086SBEA (r=0.99)
+   - Notable negative correlations:
+     * Exchange rates: EXSZUSx (r=-0.86), EXJPUSx (r=-0.84) — as CPI rises,
+       the dollar weakens against these currencies
+     * Manufacturing: MANEMP (r=-0.78), NDMANEMP (r=-0.84) — structural
+       decline in manufacturing employment as prices rose
+     * S&P dividend yield (r=-0.70) — as CPI rose over decades, yields fell
+   - Rolling correlations reveal time-varying relationships: the CPI-FEDFUNDS
+     correlation shifts from positive to negative across different monetary
+     policy regimes
+
+5. MULTICOLLINEARITY (Major Concern for Modeling)
+   - 798 variable pairs have |r| > 0.95 — extreme multicollinearity
+   - This is expected: many variables measure related concepts (e.g.,
+     multiple CPI sub-indices, multiple employment measures, overlapping
+     interest rate measures)
+   - IMPLICATION: Feature selection or dimensionality reduction (PCA, Lasso)
+     is essential before building the prediction model
+
+6. OUTLIERS
+   - 47 of 125 variables have at least one outlier (|z| > 3)
+   - Most outlier-heavy: M1SL (62 outliers, 7.7%) — money supply underwent
+     dramatic expansion post-2020 due to COVID stimulus
+   - Unemployment measures (UEMP27OV, UEMP15OV) show outliers from the
+     2020 COVID spike and 2008 financial crisis
+   - Interest rate spreads (T1YFFM, TB3SMFFM) show outliers from the
+     2008 financial crisis when the yield curve inverted dramatically
+   - These are genuine economic events, NOT data errors — they should be
+     retained but may require robust/regularized modeling techniques
+
+7. NEXT STEPS (Phase 3 — Feature Engineering & Modeling)
+   - Apply FRED-MD transformation codes (tcodes) to make series stationary
+   - Create lagged features (predict CPI_t using variables at t-1, t-3, t-6)
+   - Use Lasso regularization or PCA to address multicollinearity
+   - Train regression models: Ridge, Lasso, Random Forest, Gradient Boosting
+   - Evaluate with time-series cross-validation (NOT random train/test split)
+   - Compare against a naive baseline (e.g., random walk, AR(1))

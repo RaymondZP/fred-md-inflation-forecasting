@@ -1,0 +1,9 @@
+# Core analysis dependencies — model fitting depends only on NumPy.
+numpy>=1.24,<3
+pandas>=2.0,<3
+matplotlib>=3.7,<4
+seaborn>=0.12,<1
+
+# Jupyter
+jupyter>=1.0
+ipython>=8.0

@@ -1,0 +1,20 @@
+DATA CLEANING REPORT
+==================================================
+Dataset: FRED-MD (Monthly Macroeconomic Database)
+Date range: 1959-01 to 2026-02
+
+BEFORE CLEANING:
+  Rows: 806
+  Columns: 126
+  Total missing: 985 (0.97%)
+  Columns with missing data: 56
+
+CLEANING STEPS:
+  1. Dropped 1 columns with >30% missing: ['ACOGNO']
+  2. Forward-fill + backward-fill: 587 -> 0 missing
+  3. Dropped 0 edge-case rows
+
+AFTER CLEANING:
+  Rows: 806
+  Columns: 125
+  Missing values: 0
